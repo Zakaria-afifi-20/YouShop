@@ -71,3 +71,6 @@ INSERT INTO produit (nom, img, quantite, id_categorie) VALUES
     ('Chargeur GaN 65W', 'chargeur_65w.jpg', 60, 5),
     ('Hub USB-C 7-en-1', 'hub_usbc.jpg', 22, 5);
 
+
+ALTER TABLE produit
+Add column prix int not null ;
