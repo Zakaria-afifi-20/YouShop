@@ -3,8 +3,6 @@ include 'configue.php';
 $query = mysqli_query($conn, "select * from produit")
 
 ?>
-
-
 <!DOCTYPE html>
 <html lang="fr">
 
