@@ -1,8 +1,11 @@
 <?php
 include 'configue.php';
+include 'produits.php';
+include 'categorie.php';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,6 +18,7 @@ include 'configue.php';
   <!-- Our own CSS (keep it after Bootstrap) -->
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
   <nav class="navbar navbar-dark top-bar">
@@ -37,39 +41,28 @@ include 'configue.php';
     <div class="table-responsive">
       <table class="table table-hover align-middle bg-white">
         <thead>
-          <tr><th>Image</th><th>Nom</th><th>Quantité</th><th>Tags</th><th>Actions</th></tr>
+          <tr>
+            <th>Image</th>
+            <th>Nom</th>
+            <th>Quantité</th>
+            <th>Categorie</th>
+            <th>Actions</th>
+          </tr>
         </thead>
         <tbody>
-          <tr>
-            <td class="fs-2"><img src="" alt=""></td>
-            <td>Ordinateur portable</td>
-            <td>8</td>
-            <td><span class="badge rounded-pill tag">Bureautique</span> <span class="badge rounded-pill tag">Nouveau</span></td>
-            <td>
-              <button type="button" class="btn btn-shop btn-sm" data-bs-toggle="modal" data-bs-target="#modalModifier">Modifier</button>
-              <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#modalSupprimer">Supprimer</button>
-            </td>
-          </tr>
-          <tr>
-            <td class="fs-2">⌚</td>
-            <td>Montre connectée</td>
-            <td>15</td>
-            <td><span class="badge rounded-pill tag">Santé</span> <span class="badge rounded-pill tag">Promo</span></td>
-            <td>
-              <button type="button" class="btn btn-shop btn-sm" data-bs-toggle="modal" data-bs-target="#modalModifier">Modifier</button>
-              <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#modalSupprimer">Supprimer</button>
-            </td>
-          </tr>
-          <tr>
-            <td class="fs-2">🎧</td>
-            <td>Casque sans fil</td>
-            <td>23</td>
-            <td><span class="badge rounded-pill tag">Bluetooth</span> <span class="badge rounded-pill tag">Musique</span></td>
-            <td>
-              <button type="button" class="btn btn-shop btn-sm" data-bs-toggle="modal" data-bs-target="#modalModifier">Modifier</button>
-              <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#modalSupprimer">Supprimer</button>
-            </td>
-          </tr>
+          <?php while ($produit = $affichquery->fetch(PDO::FETCH_ASSOC)) : ?>
+            <tr>
+              <td class="fs-2"><img src="Assets\images\<?= htmlspecialchars($produit['img'] ?? '') ?>" alt=""></td>
+              <td><?= htmlspecialchars($produit['nom']) ?></td>
+              <td><?= htmlspecialchars($produit['quantite']) ?></td>
+              <td><span class="badge rounded-pill tag"><?= htmlspecialchars($produit['nom_categorie']) ?></span></td>
+              <td>
+                <button type="button" class="btn btn-shop btn-sm" data-bs-toggle="modal" data-bs-target="#modalModifier">Modifier</button>
+                <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#modalSupprimer">Supprimer</button>
+              </td>
+            </tr>
+          <?php endwhile ?>
+
         </tbody>
       </table>
     </div>
@@ -78,22 +71,30 @@ include 'configue.php';
   <!-- Form: Ajouter un produit -->
   <div class="modal fade" id="modalProduit" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
-      <form class="modal-content">
+      <form class="modal-content" method="POST" action="admin.php">
         <div class="modal-header">
           <h2 class="modal-title h5">Ajouter un produit</h2>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
         </div>
         <div class="modal-body">
           <label class="form-label" for="ajoutNom">Nom</label>
-          <input class="form-control mb-3" id="ajoutNom" type="text">
+          <input class="form-control mb-3" id="ajoutNom" type="text" name="nom" required>
           <label class="form-label" for="ajoutImage">Image</label>
-          <input class="form-control mb-3" id="ajoutImage" type="file" accept="image/*">
+          <input class="form-control mb-3" id="ajoutImage" type="file" accept="image/*" name="img">
+          <label class="form-label" for="ajoutPrix">Prix</label>
+          <input class="form-control mb-3" id="ajoutPrix" type="number" min="0" step="0.01" name="prix" required>
           <label class="form-label" for="ajoutQuantite">Quantité</label>
-          <input class="form-control mb-3" id="ajoutQuantite" type="number" min="0">
+          <input class="form-control mb-3" id="ajoutQuantite" type="number" min="0" name="quantite" required>
+          <label class="form-label" for="categorieProduit">Categorie</label>
+          <select class="form-select mb-3" id="categorieProduit" name="id_categorie">
+            <?php while ($cat = $querycategorie->fetch(PDO::FETCH_ASSOC)) : ?>
+              <option value="<?= $cat['id'] ?>"><?= htmlspecialchars($cat['nom']) ?></option>
+            <?php endwhile ?>
+          </select>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
-          <button type="submit" class="btn btn-shop">Enregistrer</button>
+          <button type="submit" class="btn btn-shop" name="ajouterproduit">Enregistrer</button>
         </div>
       </form>
     </div>
@@ -102,18 +103,18 @@ include 'configue.php';
   <!-- Form: Ajouter une catégorie -->
   <div class="modal fade" id="modalCategorie" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
-      <form class="modal-content">
+      <form class="modal-content" method="POST" action="admin.php">
         <div class="modal-header">
           <h2 class="modal-title h5">Ajouter une catégorie</h2>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
         </div>
         <div class="modal-body">
-          <label class="form-label" for="categorieNom">Nom de la catégorie</label>
-          <input class="form-control mb-3" id="categorieNom" type="text">
+          <label class="form-label" for="categorieNom" >Nom de la catégorie</label>
+          <input class="form-control mb-3" id="categorieNom" type="text" name="nomcategorie">
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
-          <button type="submit" class="btn btn-shop">Enregistrer</button>
+          <button type="submit" class="btn btn-shop"name="ajoutercategorie">Enregistrer</button>
         </div>
       </form>
     </div>
@@ -191,4 +192,5 @@ include 'configue.php';
   <!-- Bootstrap JavaScript: only needed to open the pop-up forms -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
+
 </html>

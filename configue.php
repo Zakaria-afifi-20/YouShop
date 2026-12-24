@@ -1,9 +1,13 @@
 <?php
-$host = 'localhost';
-$user = 'root';
-$pass = ''; 
-$db   = 'youshop';
+$host = "localhost";
+$db   = "youshop";
+$user = "root";
+$pass = "";
 
-$conn = new mysqli($host, $user, $pass, $db);
+try {
+    $conn = new PDO("mysql:host=$host;dbname=$db;charset=utf8mb4", $user, $pass);
+    $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+} catch (PDOException $e) {
+    die("Erreur de connexion : " . $e->getMessage());
+}
 
-?>
